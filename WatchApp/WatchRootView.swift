@@ -83,11 +83,11 @@ private struct FacePage: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             switch controller.watchFace {
             case .wave:
-                InkFace(date: context.date)
+                InkFace(date: context.date, recording: controller.isRecording, elapsed: controller.elapsedText)
             case .duration:
-                DayFace(date: context.date)
+                DayFace(date: context.date, recording: controller.isRecording, elapsed: controller.elapsedText)
             case .clock:
-                PlainFace(date: context.date)
+                PlainFace(date: context.date, recording: controller.isRecording, elapsed: controller.elapsedText)
             }
         }
     }
@@ -95,6 +95,8 @@ private struct FacePage: View {
 
 private struct PlainFace: View {
     let date: Date
+    let recording: Bool
+    let elapsed: String
 
     var body: some View {
         VStack(spacing: 6) {
@@ -104,6 +106,7 @@ private struct PlainFace: View {
             Text(Self.day.string(from: date))
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            FaceWhisper(recording: recording, elapsed: elapsed)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -124,6 +127,8 @@ private struct PlainFace: View {
 
 private struct DayFace: View {
     let date: Date
+    let recording: Bool
+    let elapsed: String
 
     var body: some View {
         let calendar = Calendar.current
@@ -145,6 +150,7 @@ private struct DayFace: View {
                 Text(PlainFaceDay.string(from: date))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
+                FaceWhisper(recording: recording, elapsed: elapsed)
             }
         }
         .padding(18)
@@ -153,21 +159,58 @@ private struct DayFace: View {
 
 private struct InkFace: View {
     let date: Date
+    let recording: Bool
+    let elapsed: String
 
     var body: some View {
         let second = Calendar.current.component(.second, from: date)
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             Text(PlainFaceTime.string(from: date))
                 .font(.system(size: 36, weight: .medium, design: .rounded))
                 .monospacedDigit()
             InkStroke(progress: Double(second) / 60)
-                .frame(height: 28)
+                .frame(height: 24)
                 .padding(.horizontal, 18)
             Text(PlainFaceDay.string(from: date))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
+            FaceWhisper(recording: recording, elapsed: elapsed)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private struct FaceWhisper: View {
+    let recording: Bool
+    let elapsed: String
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Circle()
+                .fill(recording ? Color.white.opacity(0.9) : Color.clear)
+                .overlay {
+                    Circle().stroke(Color.white.opacity(recording ? 0.9 : 0.35), lineWidth: 1)
+                }
+                .frame(width: 6, height: 6)
+            if recording {
+                Text(FaceElapsed.compact(elapsed))
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityLabel(recording ? "进行中 \(FaceElapsed.compact(elapsed))" : "未开始")
+    }
+}
+
+private enum FaceElapsed {
+    static func compact(_ elapsed: String) -> String {
+        let parts = elapsed.split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 3 else { return elapsed }
+        if parts[0] > 0 {
+            return String(format: "%d:%02d", parts[0], parts[1])
+        }
+        return String(format: "%d:%02d", parts[1], parts[2])
     }
 }
 
