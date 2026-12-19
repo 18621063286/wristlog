@@ -9,9 +9,9 @@ enum WatchFaceStyle: String, CaseIterable, Identifiable, Codable, Sendable {
 
     var title: String {
         switch self {
-        case .wave: return "墨线"
-        case .duration: return "日序"
-        case .clock: return "素时"
+        case .wave: return "指针"
+        case .duration: return "模块"
+        case .clock: return "大数字"
         }
     }
 }

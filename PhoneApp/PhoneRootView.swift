@@ -113,32 +113,34 @@ struct FacePreview: View {
     let style: WatchFaceStyle
     let recordedText: String
 
-    private var previewImageName: String {
-        switch style {
-        case .wave: return "face-ink"
-        case .duration: return "face-day"
-        case .clock: return "face-plain"
-        }
-    }
-
     var body: some View {
-        ZStack {
-            FaceArt.image(previewImageName)
-                .resizable()
-                .scaledToFill()
-            VStack(spacing: 4) {
-                Text(Date().formatted(date: .omitted, time: .shortened))
-                    .font(.title2.monospacedDigit())
-                    .foregroundStyle(Color(red: 0.96, green: 0.93, blue: 0.86))
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(style.title)
                     .font(.caption)
-                    .foregroundStyle(Color(red: 0.82, green: 0.74, blue: 0.58))
+                    .foregroundStyle(.secondary)
+                Text(Date().formatted(date: .omitted, time: .shortened))
+                    .font(.system(size: 34, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
             }
+            Spacer()
+            Text(previewHint)
+                .font(.caption)
+                .foregroundStyle(Color(red: 0.96, green: 0.62, blue: 0.48))
         }
+        .padding()
         .frame(maxWidth: .infinity)
-        .frame(height: 132)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .background(Color.black, in: RoundedRectangle(cornerRadius: 18))
         .accessibilityHint(recordedText)
+    }
+
+    private var previewHint: String {
+        switch style {
+        case .clock: return "大数字"
+        case .duration: return "模块"
+        case .wave: return "指针"
+        }
     }
 }
 

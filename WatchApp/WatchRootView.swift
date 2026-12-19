@@ -99,18 +99,28 @@ private struct PlainFace: View {
     let elapsed: String
 
     var body: some View {
-        FaceCanvas(imageName: "face-plain") {
-            VStack(spacing: 4) {
-                Text(PlainFaceTime.string(from: date))
-                    .font(.system(size: 40, weight: .medium, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(Color(red: 0.96, green: 0.93, blue: 0.86))
-                Text(PlainFaceDay.string(from: date))
-                    .font(.caption2)
-                    .foregroundStyle(Color(red: 0.78, green: 0.70, blue: 0.55))
+        let parts = FaceClock.parts(date)
+        VStack(spacing: -6) {
+            Text(parts.hour)
+                .font(.system(size: 64, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color(red: 0.72, green: 0.86, blue: 0.42))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            Text(parts.minute)
+                .font(.system(size: 64, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color(red: 0.96, green: 0.62, blue: 0.48))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            HStack {
+                Text(PlainFaceDay.short(from: date))
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundStyle(.secondary)
+                Spacer()
                 FaceWhisper(recording: recording, elapsed: elapsed)
             }
+            .padding(.top, 8)
         }
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black)
     }
 }
 
@@ -120,30 +130,34 @@ private struct DayFace: View {
     let elapsed: String
 
     var body: some View {
-        let calendar = Calendar.current
-        let hour = calendar.component(.hour, from: date)
-        let minute = calendar.component(.minute, from: date)
-        let progress = (Double(hour) * 60 + Double(minute)) / (24 * 60)
-
-        FaceCanvas(imageName: "face-day") {
-            ZStack {
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(Color(red: 0.86, green: 0.74, blue: 0.48), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .padding(16)
-                VStack(spacing: 3) {
-                    Text(PlainFaceTime.string(from: date))
-                        .font(.system(size: 30, weight: .medium, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(Color(red: 0.96, green: 0.93, blue: 0.86))
-                    Text(PlainFaceDay.string(from: date))
-                        .font(.system(size: 11))
-                        .foregroundStyle(Color(red: 0.78, green: 0.70, blue: 0.55))
-                    FaceWhisper(recording: recording, elapsed: elapsed)
-                }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(PlainFaceDay.short(from: date))
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color(red: 0.96, green: 0.62, blue: 0.48))
+                Spacer()
+                Text(PlainFaceTime.string(from: date))
+                    .font(.system(size: 22, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
             }
+            .padding(.trailing, 10)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(PlainFaceDay.string(from: date))
+                    .font(.system(size: 20, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                FaceWhisper(recording: recording, elapsed: elapsed)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
+            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            Spacer(minLength: 0)
         }
+        .padding(.horizontal, 4)
+        .padding(.top, 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Color.black)
     }
 }
 
@@ -153,36 +167,52 @@ private struct InkFace: View {
     let elapsed: String
 
     var body: some View {
-        FaceCanvas(imageName: "face-ink") {
-            VStack(spacing: 4) {
-                Text(PlainFaceTime.string(from: date))
-                    .font(.system(size: 36, weight: .medium, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(Color(red: 0.97, green: 0.94, blue: 0.88))
-                Text(PlainFaceDay.string(from: date))
-                    .font(.caption2)
-                    .foregroundStyle(Color(red: 0.82, green: 0.76, blue: 0.64))
-                FaceWhisper(recording: recording, elapsed: elapsed)
-                Spacer(minLength: 36)
-            }
-            .padding(.top, 28)
+        VStack(spacing: 6) {
+            Text(PlainFaceDay.short(from: date))
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color(red: 0.96, green: 0.62, blue: 0.48))
+            AnalogDial(date: date)
+                .frame(width: 132, height: 132)
+            FaceWhisper(recording: recording, elapsed: elapsed)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black)
     }
 }
 
-private struct FaceCanvas<Content: View>: View {
-    let imageName: String
-    @ViewBuilder var content: Content
+private struct AnalogDial: View {
+    let date: Date
 
     var body: some View {
+        let calendar = Calendar.current
+        let hour = Double(calendar.component(.hour, from: date) % 12)
+        let minute = Double(calendar.component(.minute, from: date))
+        let second = Double(calendar.component(.second, from: date))
+        let hourAngle = hour * 30 + minute * 0.5
+        let minuteAngle = minute * 6 + second * 0.1
+
         ZStack {
-            FaceArt.image(imageName)
-                .resizable()
-                .scaledToFill()
-            content
+            ForEach(0..<12, id: \.self) { index in
+                Capsule()
+                    .fill(index % 3 == 0 ? Color.white : Color.white.opacity(0.35))
+                    .frame(width: index % 3 == 0 ? 3.5 : 2.5, height: index % 3 == 0 ? 11 : 7)
+                    .offset(y: -54)
+                    .rotationEffect(.degrees(Double(index) * 30))
+            }
+            Capsule()
+                .fill(Color.white)
+                .frame(width: 3.5, height: 34)
+                .offset(y: -14)
+                .rotationEffect(.degrees(hourAngle))
+            Capsule()
+                .fill(Color.white)
+                .frame(width: 2.5, height: 48)
+                .offset(y: -20)
+                .rotationEffect(.degrees(minuteAngle))
+            Circle()
+                .fill(Color(red: 0.96, green: 0.62, blue: 0.48))
+                .frame(width: 6, height: 6)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .clipped()
     }
 }
 
@@ -234,5 +264,22 @@ private enum PlainFaceDay {
         formatter.locale = Locale(identifier: "zh_CN")
         formatter.dateFormat = "M月d日 EEE"
         return formatter.string(from: date)
+    }
+
+    static func short(from date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.dateFormat = "EEE d"
+        return formatter.string(from: date)
+    }
+}
+
+private enum FaceClock {
+    static func parts(_ date: Date) -> (hour: String, minute: String) {
+        let calendar = Calendar.current
+        return (
+            String(calendar.component(.hour, from: date)),
+            String(format: "%02d", calendar.component(.minute, from: date))
+        )
     }
 }
