@@ -1,0 +1,106 @@
+name: WristLog
+options:
+  bundleIdPrefix: com.luyun
+  deploymentTarget:
+    iOS: "26.0"
+    watchOS: "11.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+targets:
+  WristLog:
+    type: application
+    platform: iOS
+    sources:
+      - path: PhoneApp
+      - path: Shared
+    dependencies:
+      - target: WristLogWatch
+        embed: true
+    info:
+      path: PhoneApp/Info.plist
+      properties:
+        CFBundleDisplayName: 腕记
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSSpeechRecognitionUsageDescription: 腕记在这台 iPhone 上把 Apple Watch 录下的声音转成文字，音频默认留在本机。
+        NSMicrophoneUsageDescription: 腕记用麦克风确认本机音频能力。日常录音在 Apple Watch 上完成。
+        UIBackgroundModes:
+          - audio
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.luyun.wristlog
+        PRODUCT_NAME: WristLog
+        PRODUCT_MODULE_NAME: WristLog
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: false
+  WristLogWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: WatchApp
+      - path: Shared
+    info:
+      path: WatchApp/Info.plist
+      properties:
+        CFBundleDisplayName: 腕记
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.luyun.wristlog
+        NSMicrophoneUsageDescription: 腕记在你点开始之后，用 Apple Watch 麦克风做全天录音。声音先存在手表上，再同步到 iPhone。
+        UIBackgroundModes:
+          - audio
+        WKBackgroundModes:
+          - audio
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.luyun.wristlog.watchkitapp
+        PRODUCT_NAME: WristLogWatch
+        PRODUCT_MODULE_NAME: WristLogWatch
+        SKIP_INSTALL: true
+        TARGETED_DEVICE_FAMILY: "4"
+  WristLogTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: PhoneTests
+      - path: PhoneTests/Fixtures
+        buildPhase: resources
+    dependencies:
+      - target: WristLog
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.luyun.wristlog.tests
+        GENERATE_INFOPLIST_FILE: true
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/WristLog.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WristLog"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  WristLog:
+    build:
+      targets:
+        WristLog: all
+        WristLogWatch: all
+    test:
+      targets:
+        - WristLogTests
+    run:
+      config: Debug
+  WristLogWatch:
+    build:
+      targets:
+        WristLogWatch: all
+    run:
+      config: Debug

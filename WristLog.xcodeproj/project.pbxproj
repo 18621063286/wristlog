@@ -1,0 +1,645 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0BE6D5A82E655C487280083D /* SummaryClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEE5D8742ACF3F2079470299 /* SummaryClient.swift */; };
+		18C14A3C83A55BA4A4C51BDF /* SyncLedger.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC6BC369F5B41A890D14C1FE /* SyncLedger.swift */; };
+		1E3C544DA0441D41E16BB89F /* JSONStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 136A7A4200A7A087E28EB528 /* JSONStore.swift */; };
+		22D9AB5F675FC35C9DDC95BA /* LLMParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = D25A7462D85FDCBEFEE1A201 /* LLMParsing.swift */; };
+		2DBA92B81E497101ECD3F6ED /* CoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4183E080E16A731B3E51D43 /* CoreTests.swift */; };
+		36755B75DE8AE7E90DD70EA1 /* HourBucketing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 195E3A6A2F81066F4B361315 /* HourBucketing.swift */; };
+		3EFF8C9C2506D816AF60EBF0 /* Checksum.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7652F10E1A48A9660D642BDF /* Checksum.swift */; };
+		430498B2D21C9A1FEF41EAAC /* WatchRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EEDB761D9664567AADA6F22 /* WatchRootView.swift */; };
+		4A491D205C043222587605AE /* PhoneRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2743B9B5D4B0541C2EEA1563 /* PhoneRootView.swift */; };
+		4D0E15A44F86F03A2E758DD0 /* WatchController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 239CBCB7117E6B6466D68AD5 /* WatchController.swift */; };
+		4FE5A1CE79ADBF3C6689FFAD /* WatchSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBBEF200A9F7FFB9455C4FA7 /* WatchSync.swift */; };
+		5471775657F12F83EE10E832 /* WristLogWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A68DA24112265F29C2D3009 /* WristLogWatchApp.swift */; };
+		562A33EAB1EA9AECDD838BCA /* PhoneStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 518F41E4058D04EBCDBF08B7 /* PhoneStore.swift */; };
+		62A63148A9F3E037AD483DE5 /* HourBucketing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 195E3A6A2F81066F4B361315 /* HourBucketing.swift */; };
+		6C13A44B454D8F686FBE88B1 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7234DAC996E005670116B5F /* KeychainStore.swift */; };
+		6FB08D31D1C087A9A6D1BC7B /* JSONStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 136A7A4200A7A087E28EB528 /* JSONStore.swift */; };
+		88EF7340BE108AE38A18E0C4 /* SummaryPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE33CD75AF037DB1F8A89BF3 /* SummaryPrompt.swift */; };
+		92AB3BAB08073A069BB41027 /* WatchRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2BC0462CB36443F11210BA /* WatchRecorder.swift */; };
+		94BE1D92DB600EAA691AF80E /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EB0C644E7BF64A2FF0C4C84 /* Models.swift */; };
+		9E1BFE94FBCD192BF0C7E207 /* speech.m4a in Resources */ = {isa = PBXBuildFile; fileRef = F0DCD184BA2AE183A6835446 /* speech.m4a */; };
+		A5595306E8E13D5B26EA2A12 /* LLMParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = D25A7462D85FDCBEFEE1A201 /* LLMParsing.swift */; };
+		AC4EA0875DC7EE2F4A6F43C7 /* WatchStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AE72CD860339E3EFF4D075F /* WatchStore.swift */; };
+		B5F6961480E7ED68017D729C /* Checksum.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7652F10E1A48A9660D642BDF /* Checksum.swift */; };
+		B6C41AA4C880D3147DD661F0 /* AudioAssembler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34ECD8C5C7FC7899429E0248 /* AudioAssembler.swift */; };
+		BCFD1E1A857DAB75A49598EF /* TranscribeIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA02B63739B299B7EA9B7349 /* TranscribeIntegrationTests.swift */; };
+		BD7FD5F63EE2D390DD6B3592 /* SyncLedger.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC6BC369F5B41A890D14C1FE /* SyncLedger.swift */; };
+		BDFF865BB987D003747040B9 /* SummaryPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE33CD75AF037DB1F8A89BF3 /* SummaryPrompt.swift */; };
+		C48D56906CE13BB9A39E3A57 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EB0C644E7BF64A2FF0C4C84 /* Models.swift */; };
+		E566CC163129A8C1D238E21E /* WristLogApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942A17E4E28F3EC0D51F5BFF /* WristLogApp.swift */; };
+		F6B1D914032104E2FFC988CB /* PhoneSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D97722612921660C794E51 /* PhoneSync.swift */; };
+		FC331C6FCE0C0903210E8495 /* WristLogWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = CF74B4A25BA6F1C7EF30C78F /* WristLogWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FC59DA9EF56D2707CDD739EB /* LocalTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E6B495850C62D9D967AF19 /* LocalTranscriber.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		654E1CD5CB9EAD6B707B1833 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8CB898BD6994D1EF5BCDD486 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D5726E8E05E269600B0FCAA7;
+			remoteInfo = WristLog;
+		};
+		FB24F9F8B8DB0B465688D44E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8CB898BD6994D1EF5BCDD486 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 73B884B3F5B3F52626E900F6;
+			remoteInfo = WristLogWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A8142E559E9DA2418459EED3 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				FC331C6FCE0C0903210E8495 /* WristLogWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		136A7A4200A7A087E28EB528 /* JSONStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONStore.swift; sourceTree = "<group>"; };
+		195E3A6A2F81066F4B361315 /* HourBucketing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HourBucketing.swift; sourceTree = "<group>"; };
+		1A5F4444417F0B5BE8F17C1E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		239CBCB7117E6B6466D68AD5 /* WatchController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchController.swift; sourceTree = "<group>"; };
+		2743B9B5D4B0541C2EEA1563 /* PhoneRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneRootView.swift; sourceTree = "<group>"; };
+		2EB0C644E7BF64A2FF0C4C84 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		34ECD8C5C7FC7899429E0248 /* AudioAssembler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioAssembler.swift; sourceTree = "<group>"; };
+		4A68DA24112265F29C2D3009 /* WristLogWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WristLogWatchApp.swift; sourceTree = "<group>"; };
+		518F41E4058D04EBCDBF08B7 /* PhoneStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneStore.swift; sourceTree = "<group>"; };
+		5A2BC0462CB36443F11210BA /* WatchRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRecorder.swift; sourceTree = "<group>"; };
+		5EEDB761D9664567AADA6F22 /* WatchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRootView.swift; sourceTree = "<group>"; };
+		6CEA4F9A1EAED7D58EE07F6B /* WristLogTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WristLogTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7652F10E1A48A9660D642BDF /* Checksum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Checksum.swift; sourceTree = "<group>"; };
+		7AE72CD860339E3EFF4D075F /* WatchStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStore.swift; sourceTree = "<group>"; };
+		8F18A444BDCC3ECA0A61F94C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		942A17E4E28F3EC0D51F5BFF /* WristLogApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WristLogApp.swift; sourceTree = "<group>"; };
+		A8E6B495850C62D9D967AF19 /* LocalTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalTranscriber.swift; sourceTree = "<group>"; };
+		AA02B63739B299B7EA9B7349 /* TranscribeIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscribeIntegrationTests.swift; sourceTree = "<group>"; };
+		BBBEF200A9F7FFB9455C4FA7 /* WatchSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSync.swift; sourceTree = "<group>"; };
+		C4183E080E16A731B3E51D43 /* CoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreTests.swift; sourceTree = "<group>"; };
+		CF74B4A25BA6F1C7EF30C78F /* WristLogWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WristLogWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D25A7462D85FDCBEFEE1A201 /* LLMParsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMParsing.swift; sourceTree = "<group>"; };
+		D6D97722612921660C794E51 /* PhoneSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneSync.swift; sourceTree = "<group>"; };
+		D7234DAC996E005670116B5F /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		DDD69197A9D0ADF888672EC4 /* WristLog.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WristLog.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EEE5D8742ACF3F2079470299 /* SummaryClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryClient.swift; sourceTree = "<group>"; };
+		F0DCD184BA2AE183A6835446 /* speech.m4a */ = {isa = PBXFileReference; path = speech.m4a; sourceTree = "<group>"; };
+		FC6BC369F5B41A890D14C1FE /* SyncLedger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncLedger.swift; sourceTree = "<group>"; };
+		FE33CD75AF037DB1F8A89BF3 /* SummaryPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryPrompt.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1D894B0B74FFDA84EDD4C17E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DDD69197A9D0ADF888672EC4 /* WristLog.app */,
+				6CEA4F9A1EAED7D58EE07F6B /* WristLogTests.xctest */,
+				CF74B4A25BA6F1C7EF30C78F /* WristLogWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		23CC43791E0C72EB4A3A66BB = {
+			isa = PBXGroup;
+			children = (
+				E4D472E1E173760C5242CEA0 /* PhoneApp */,
+				CAEC2E1265C78455F5EB4251 /* PhoneTests */,
+				8FBA020616312A39F30EA611 /* Shared */,
+				9CDCEC8FD91EEB53F9E378D2 /* WatchApp */,
+				1D894B0B74FFDA84EDD4C17E /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8FBA020616312A39F30EA611 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				7652F10E1A48A9660D642BDF /* Checksum.swift */,
+				195E3A6A2F81066F4B361315 /* HourBucketing.swift */,
+				136A7A4200A7A087E28EB528 /* JSONStore.swift */,
+				D25A7462D85FDCBEFEE1A201 /* LLMParsing.swift */,
+				2EB0C644E7BF64A2FF0C4C84 /* Models.swift */,
+				FE33CD75AF037DB1F8A89BF3 /* SummaryPrompt.swift */,
+				FC6BC369F5B41A890D14C1FE /* SyncLedger.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		9CDCEC8FD91EEB53F9E378D2 /* WatchApp */ = {
+			isa = PBXGroup;
+			children = (
+				1A5F4444417F0B5BE8F17C1E /* Info.plist */,
+				239CBCB7117E6B6466D68AD5 /* WatchController.swift */,
+				5A2BC0462CB36443F11210BA /* WatchRecorder.swift */,
+				5EEDB761D9664567AADA6F22 /* WatchRootView.swift */,
+				7AE72CD860339E3EFF4D075F /* WatchStore.swift */,
+				BBBEF200A9F7FFB9455C4FA7 /* WatchSync.swift */,
+				4A68DA24112265F29C2D3009 /* WristLogWatchApp.swift */,
+			);
+			path = WatchApp;
+			sourceTree = "<group>";
+		};
+		A37104B2F83C38469CDE7A37 /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				F0DCD184BA2AE183A6835446 /* speech.m4a */,
+			);
+			path = Fixtures;
+			sourceTree = "<group>";
+		};
+		CAEC2E1265C78455F5EB4251 /* PhoneTests */ = {
+			isa = PBXGroup;
+			children = (
+				C4183E080E16A731B3E51D43 /* CoreTests.swift */,
+				AA02B63739B299B7EA9B7349 /* TranscribeIntegrationTests.swift */,
+				A37104B2F83C38469CDE7A37 /* Fixtures */,
+			);
+			path = PhoneTests;
+			sourceTree = "<group>";
+		};
+		E4D472E1E173760C5242CEA0 /* PhoneApp */ = {
+			isa = PBXGroup;
+			children = (
+				34ECD8C5C7FC7899429E0248 /* AudioAssembler.swift */,
+				8F18A444BDCC3ECA0A61F94C /* Info.plist */,
+				D7234DAC996E005670116B5F /* KeychainStore.swift */,
+				A8E6B495850C62D9D967AF19 /* LocalTranscriber.swift */,
+				2743B9B5D4B0541C2EEA1563 /* PhoneRootView.swift */,
+				518F41E4058D04EBCDBF08B7 /* PhoneStore.swift */,
+				D6D97722612921660C794E51 /* PhoneSync.swift */,
+				EEE5D8742ACF3F2079470299 /* SummaryClient.swift */,
+				942A17E4E28F3EC0D51F5BFF /* WristLogApp.swift */,
+			);
+			path = PhoneApp;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		279C4A563E77785C8D8ECE6F /* WristLogTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 96C96D1152423A2528395B58 /* Build configuration list for PBXNativeTarget "WristLogTests" */;
+			buildPhases = (
+				46A696F8C1A9334BF322FCBD /* Sources */,
+				0F9213958E581F62A564C618 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DC6E70A2D79262A5E9C0A15A /* PBXTargetDependency */,
+			);
+			name = WristLogTests;
+			packageProductDependencies = (
+			);
+			productName = WristLogTests;
+			productReference = 6CEA4F9A1EAED7D58EE07F6B /* WristLogTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		73B884B3F5B3F52626E900F6 /* WristLogWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EE9B7BE9D831614D167D40E1 /* Build configuration list for PBXNativeTarget "WristLogWatch" */;
+			buildPhases = (
+				36EC6ACAA9F4C98C27E7A94A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WristLogWatch;
+			packageProductDependencies = (
+			);
+			productName = WristLogWatch;
+			productReference = CF74B4A25BA6F1C7EF30C78F /* WristLogWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D5726E8E05E269600B0FCAA7 /* WristLog */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 20B8C55D587B6B638450537C /* Build configuration list for PBXNativeTarget "WristLog" */;
+			buildPhases = (
+				D4554277315753BB36AD3B16 /* Sources */,
+				A8142E559E9DA2418459EED3 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				48C67F3EBC2E316BABE1A7B6 /* PBXTargetDependency */,
+			);
+			name = WristLog;
+			packageProductDependencies = (
+			);
+			productName = WristLog;
+			productReference = DDD69197A9D0ADF888672EC4 /* WristLog.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8CB898BD6994D1EF5BCDD486 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					279C4A563E77785C8D8ECE6F = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					73B884B3F5B3F52626E900F6 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					D5726E8E05E269600B0FCAA7 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = C9F8E281CF9158F869042167 /* Build configuration list for PBXProject "WristLog" */;
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = 23CC43791E0C72EB4A3A66BB;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 1D894B0B74FFDA84EDD4C17E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D5726E8E05E269600B0FCAA7 /* WristLog */,
+				73B884B3F5B3F52626E900F6 /* WristLogWatch */,
+				279C4A563E77785C8D8ECE6F /* WristLogTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0F9213958E581F62A564C618 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9E1BFE94FBCD192BF0C7E207 /* speech.m4a in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		36EC6ACAA9F4C98C27E7A94A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B5F6961480E7ED68017D729C /* Checksum.swift in Sources */,
+				36755B75DE8AE7E90DD70EA1 /* HourBucketing.swift in Sources */,
+				6FB08D31D1C087A9A6D1BC7B /* JSONStore.swift in Sources */,
+				A5595306E8E13D5B26EA2A12 /* LLMParsing.swift in Sources */,
+				94BE1D92DB600EAA691AF80E /* Models.swift in Sources */,
+				BDFF865BB987D003747040B9 /* SummaryPrompt.swift in Sources */,
+				18C14A3C83A55BA4A4C51BDF /* SyncLedger.swift in Sources */,
+				4D0E15A44F86F03A2E758DD0 /* WatchController.swift in Sources */,
+				92AB3BAB08073A069BB41027 /* WatchRecorder.swift in Sources */,
+				430498B2D21C9A1FEF41EAAC /* WatchRootView.swift in Sources */,
+				AC4EA0875DC7EE2F4A6F43C7 /* WatchStore.swift in Sources */,
+				4FE5A1CE79ADBF3C6689FFAD /* WatchSync.swift in Sources */,
+				5471775657F12F83EE10E832 /* WristLogWatchApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		46A696F8C1A9334BF322FCBD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2DBA92B81E497101ECD3F6ED /* CoreTests.swift in Sources */,
+				BCFD1E1A857DAB75A49598EF /* TranscribeIntegrationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D4554277315753BB36AD3B16 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B6C41AA4C880D3147DD661F0 /* AudioAssembler.swift in Sources */,
+				3EFF8C9C2506D816AF60EBF0 /* Checksum.swift in Sources */,
+				62A63148A9F3E037AD483DE5 /* HourBucketing.swift in Sources */,
+				1E3C544DA0441D41E16BB89F /* JSONStore.swift in Sources */,
+				6C13A44B454D8F686FBE88B1 /* KeychainStore.swift in Sources */,
+				22D9AB5F675FC35C9DDC95BA /* LLMParsing.swift in Sources */,
+				FC59DA9EF56D2707CDD739EB /* LocalTranscriber.swift in Sources */,
+				C48D56906CE13BB9A39E3A57 /* Models.swift in Sources */,
+				4A491D205C043222587605AE /* PhoneRootView.swift in Sources */,
+				562A33EAB1EA9AECDD838BCA /* PhoneStore.swift in Sources */,
+				F6B1D914032104E2FFC988CB /* PhoneSync.swift in Sources */,
+				0BE6D5A82E655C487280083D /* SummaryClient.swift in Sources */,
+				88EF7340BE108AE38A18E0C4 /* SummaryPrompt.swift in Sources */,
+				BD7FD5F63EE2D390DD6B3592 /* SyncLedger.swift in Sources */,
+				E566CC163129A8C1D238E21E /* WristLogApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		48C67F3EBC2E316BABE1A7B6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 73B884B3F5B3F52626E900F6 /* WristLogWatch */;
+			targetProxy = FB24F9F8B8DB0B465688D44E /* PBXContainerItemProxy */;
+		};
+		DC6E70A2D79262A5E9C0A15A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D5726E8E05E269600B0FCAA7 /* WristLog */;
+			targetProxy = 654E1CD5CB9EAD6B707B1833 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1DC60BE9D6D6C6DEE43D4627 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
+		1F3FCFFFA41E4FFD18F02C0B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.luyun.wristlog.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WristLog.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WristLog";
+			};
+			name = Debug;
+		};
+		2D13A4657480AC950305039A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = PhoneApp/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.luyun.wristlog;
+				PRODUCT_MODULE_NAME = WristLog;
+				PRODUCT_NAME = WristLog;
+				SDKROOT = iphoneos;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		48DF324D3AA4C2E07A8BA4F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = WatchApp/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.luyun.wristlog.watchkitapp;
+				PRODUCT_MODULE_NAME = WristLogWatch;
+				PRODUCT_NAME = WristLogWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		9F37CAA80FFC8F2177664773 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.luyun.wristlog.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WristLog.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WristLog";
+			};
+			name = Release;
+		};
+		B04312907F9C8578062381B2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		CF6F7611563BC1AC3D677357 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = PhoneApp/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.luyun.wristlog;
+				PRODUCT_MODULE_NAME = WristLog;
+				PRODUCT_NAME = WristLog;
+				SDKROOT = iphoneos;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		EA60D992232833FDB9E6F2CC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = WatchApp/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.luyun.wristlog.watchkitapp;
+				PRODUCT_MODULE_NAME = WristLogWatch;
+				PRODUCT_NAME = WristLogWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		20B8C55D587B6B638450537C /* Build configuration list for PBXNativeTarget "WristLog" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2D13A4657480AC950305039A /* Debug */,
+				CF6F7611563BC1AC3D677357 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		96C96D1152423A2528395B58 /* Build configuration list for PBXNativeTarget "WristLogTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1F3FCFFFA41E4FFD18F02C0B /* Debug */,
+				9F37CAA80FFC8F2177664773 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C9F8E281CF9158F869042167 /* Build configuration list for PBXProject "WristLog" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B04312907F9C8578062381B2 /* Debug */,
+				1DC60BE9D6D6C6DEE43D4627 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EE9B7BE9D831614D167D40E1 /* Build configuration list for PBXNativeTarget "WristLogWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				48DF324D3AA4C2E07A8BA4F5 /* Debug */,
+				EA60D992232833FDB9E6F2CC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8CB898BD6994D1EF5BCDD486 /* Project object */;
+}
