@@ -31,8 +31,22 @@ final class WatchSync: NSObject, WCSessionDelegate {
         ])
     }
 
-    func sendSegment(_ segment: AudioSegment, fileURL: URL) {
-        guard WCSession.default.activationState == .activated else { return }
+    func sendSegment(_ segment: AudioSegment, fileURL: URL?) {
+        if segment.isSilent {
+            transfer([
+                TransferMessage.kindKey: TransferMessage.silentKind,
+                "sessionID": segment.sessionID.uuidString,
+                "index": segment.index,
+                "startedAt": ISO8601DateFormatter().string(from: segment.startedAt),
+                "duration": segment.duration,
+                "sha256": segment.sha256,
+                "byteSize": segment.byteSize,
+                "fileName": segment.fileName,
+                "isSilent": true,
+            ])
+            return
+        }
+        guard let fileURL, WCSession.default.activationState == .activated else { return }
         WCSession.default.transferFile(fileURL, metadata: [
             TransferMessage.kindKey: TransferMessage.segmentKind,
             "sessionID": segment.sessionID.uuidString,
@@ -42,6 +56,7 @@ final class WatchSync: NSObject, WCSessionDelegate {
             "sha256": segment.sha256,
             "byteSize": segment.byteSize,
             "fileName": segment.fileName,
+            "isSilent": false,
         ])
     }
 

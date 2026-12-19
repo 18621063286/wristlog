@@ -5,6 +5,7 @@ final class PhoneSync: NSObject, WCSessionDelegate {
     var onSession: ((RecordingSession) -> Void)?
     var onMark: ((RecordingMark) -> Void)?
     var onSegment: ((AudioSegment, URL) -> Void)?
+    var onSilent: ((AudioSegment) -> Void)?
 
     func activate() {
         guard WCSession.isSupported() else { return }
@@ -52,6 +53,26 @@ final class PhoneSync: NSObject, WCSessionDelegate {
                 let created = (userInfo["createdAt"] as? String).flatMap(formatter.date(from:))
             else { return }
             onMark?(RecordingMark(id: id, sessionID: sessionID, createdAt: created))
+        case TransferMessage.silentKind:
+            guard
+                let sessionID = (userInfo["sessionID"] as? String).flatMap(UUID.init(uuidString:)),
+                let index = userInfo["index"] as? Int,
+                let startedRaw = userInfo["startedAt"] as? String,
+                let started = formatter.date(from: startedRaw),
+                let duration = userInfo["duration"] as? Double
+            else { return }
+            onSilent?(
+                AudioSegment(
+                    sessionID: sessionID,
+                    index: index,
+                    startedAt: started,
+                    duration: duration,
+                    sha256: "silent",
+                    byteSize: 0,
+                    fileName: "",
+                    isSilent: true
+                )
+            )
         default:
             break
         }

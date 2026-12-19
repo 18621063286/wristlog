@@ -2,6 +2,36 @@ import AVFoundation
 import Foundation
 
 enum AudioAssembler {
+    static func silenceFile(duration: TimeInterval, to output: URL) throws {
+        try FileManager.default.createDirectory(at: output.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if FileManager.default.fileExists(atPath: output.path) {
+            try FileManager.default.removeItem(at: output)
+        }
+        guard let format = AVAudioFormat(
+            commonFormat: .pcmFormatFloat32,
+            sampleRate: RecordingAudio.sampleRate,
+            channels: 1,
+            interleaved: false
+        ) else {
+            throw AssemblyError.track
+        }
+        let file = try AVAudioFile(forWriting: output, settings: [
+            AVFormatIDKey: kAudioFormatMPEG4AAC,
+            AVSampleRateKey: RecordingAudio.sampleRate,
+            AVNumberOfChannelsKey: 1,
+            AVEncoderBitRateKey: RecordingAudio.bitRate,
+        ], commonFormat: .pcmFormatFloat32, interleaved: false)
+        let frames = AVAudioFrameCount(max(duration, 0.2) * RecordingAudio.sampleRate)
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames) else {
+            throw AssemblyError.track
+        }
+        buffer.frameLength = frames
+        if let channel = buffer.floatChannelData?[0] {
+            channel.update(repeating: 0, count: Int(frames))
+        }
+        try file.write(from: buffer)
+    }
+
     static func concatenate(files: [URL], to output: URL) async throws {
         try FileManager.default.createDirectory(at: output.deletingLastPathComponent(), withIntermediateDirectories: true)
         if FileManager.default.fileExists(atPath: output.path) {

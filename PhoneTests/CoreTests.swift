@@ -66,10 +66,11 @@ final class CoreTests: XCTestCase {
     }
 
     func testDayRecapNeedsHourSummaries() {
-        XCTAssertNil(SummaryPrompt.dayRecap(dayKey: "2026-12-19", hourSummaries: []))
+        XCTAssertNil(SummaryPrompt.dayRecap(dayKey: "2026-12-19", hourSummaries: [], customPrompt: ""))
         let recap = SummaryPrompt.dayRecap(
             dayKey: "2026-12-19",
-            hourSummaries: [HourSummary(dayKey: "2026-12-19", hour: 9, text: "开了会", model: "x", updatedAt: Date())]
+            hourSummaries: [HourSummary(dayKey: "2026-12-19", hour: 9, text: "开了会", model: "x", updatedAt: Date())],
+            customPrompt: ""
         )
         XCTAssertTrue(recap?.contains("开了会") == true)
     }
@@ -98,5 +99,54 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(HourBucketing.hourIsClosed(key, now: during, timeZone: zone, sessionStillRecording: true))
         XCTAssertTrue(HourBucketing.hourIsClosed(key, now: during, timeZone: zone, sessionStillRecording: false))
         XCTAssertTrue(HourBucketing.hourIsClosed(key, now: after, timeZone: zone, sessionStillRecording: true))
+    }
+
+    func testSilenceGateKeepsSpeechAndMarks() {
+        XCTAssertFalse(SilenceGate.shouldStore(rms: 0.001, markNearby: false))
+        XCTAssertTrue(SilenceGate.shouldStore(rms: 0.001, markNearby: true))
+        XCTAssertTrue(SilenceGate.shouldStore(rms: 0.2, markNearby: false))
+        XCTAssertTrue(SilenceGate.segmentIsSilent(silentFrames: 96, totalFrames: 100, markNearby: false))
+        XCTAssertFalse(SilenceGate.segmentIsSilent(silentFrames: 96, totalFrames: 100, markNearby: true))
+    }
+
+    func testKeywordSearchFindsTranscript() {
+        let session = UUID()
+        let segment = AudioSegment(sessionID: session, index: 0, startedAt: Date(), duration: 10, sha256: "a", byteSize: 1, fileName: "00000.m4a")
+        let archive = PhoneArchive(
+            sessions: [],
+            segments: [segment],
+            marks: [],
+            transcripts: [TranscriptSegment(sessionID: session, index: 0, text: "下午三点开会", engine: "test", updatedAt: Date())],
+            hourSummaries: [],
+            dayRecaps: []
+        )
+        let hits = RecordSearch.keyword("开会", archive: archive, timeZone: .current)
+        XCTAssertEqual(hits.count, 1)
+        XCTAssertTrue(hits[0].snippet.contains("开会"))
+        XCTAssertTrue(RecordSearch.keyword("不存在的词", archive: archive, timeZone: .current).isEmpty)
+    }
+
+    func testHourNotesParsingReadsJSONAndPlainText() {
+        let parsed = HourNotesParsing.parse(#"{"summary":"开了会","score":42,"highlights":[{"time":"09:10","quote":"三点见","note":"约定"}]}"#)
+        XCTAssertEqual(parsed.summary, "开了会")
+        XCTAssertEqual(parsed.score, 42)
+        XCTAssertEqual(parsed.highlights.first?.quote, "三点见")
+        let plain = HourNotesParsing.parse("普通总结")
+        XCTAssertEqual(plain.summary, "普通总结")
+        XCTAssertEqual(plain.score, 0)
+    }
+
+    func testMarkdownExportIncludesTranscript() {
+        let key = HourKey(dayKey: "2026-12-19", hour: 9)
+        let markdown = MarkdownExport.day(
+            dayKey: "2026-12-19",
+            hours: [key],
+            transcript: { _ in "下午三点开会" },
+            summary: { _ in "开了会" },
+            highlights: [],
+            recap: "今天开了会"
+        )
+        XCTAssertTrue(markdown.contains("今天开了会"))
+        XCTAssertTrue(markdown.contains("下午三点开会"))
     }
 }

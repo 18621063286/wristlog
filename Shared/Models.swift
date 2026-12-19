@@ -5,6 +5,8 @@ enum RecordingAudio {
     static let channelCount: Int = 1
     static let bitRate: Int = 32_000
     static let segmentDuration: TimeInterval = 10
+    static let silenceRMS: Float = 0.012
+    static let markKeepWindow: TimeInterval = 8
 }
 
 enum SessionStatus: String, Codable, Sendable {
@@ -29,10 +31,42 @@ struct AudioSegment: Codable, Identifiable, Equatable, Sendable {
     var sha256: String
     var byteSize: Int
     var fileName: String
+    var isSilent: Bool
 
     var id: String { "\(sessionID.uuidString)-\(index)" }
-
     var endedAt: Date { startedAt.addingTimeInterval(duration) }
+
+    init(
+        sessionID: UUID,
+        index: Int,
+        startedAt: Date,
+        duration: TimeInterval,
+        sha256: String,
+        byteSize: Int,
+        fileName: String,
+        isSilent: Bool = false
+    ) {
+        self.sessionID = sessionID
+        self.index = index
+        self.startedAt = startedAt
+        self.duration = duration
+        self.sha256 = sha256
+        self.byteSize = byteSize
+        self.fileName = fileName
+        self.isSilent = isSilent
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        sessionID = try container.decode(UUID.self, forKey: .sessionID)
+        index = try container.decode(Int.self, forKey: .index)
+        startedAt = try container.decode(Date.self, forKey: .startedAt)
+        duration = try container.decode(TimeInterval.self, forKey: .duration)
+        sha256 = try container.decode(String.self, forKey: .sha256)
+        byteSize = try container.decode(Int.self, forKey: .byteSize)
+        fileName = try container.decode(String.self, forKey: .fileName)
+        isSilent = try container.decodeIfPresent(Bool.self, forKey: .isSilent) ?? false
+    }
 }
 
 struct RecordingMark: Codable, Identifiable, Equatable, Sendable {
@@ -51,14 +85,43 @@ struct TranscriptSegment: Codable, Identifiable, Equatable, Sendable {
     var id: String { "\(sessionID.uuidString)-\(index)" }
 }
 
+struct HourHighlight: Codable, Identifiable, Equatable, Sendable {
+    var id: UUID
+    var dayKey: String
+    var hour: Int
+    var timeLabel: String
+    var quote: String
+    var note: String
+}
+
 struct HourSummary: Codable, Identifiable, Equatable, Sendable {
     var dayKey: String
     var hour: Int
     var text: String
     var model: String
     var updatedAt: Date
+    var score: Int
 
     var id: String { "\(dayKey)-\(hour)" }
+
+    init(dayKey: String, hour: Int, text: String, model: String, updatedAt: Date, score: Int = 0) {
+        self.dayKey = dayKey
+        self.hour = hour
+        self.text = text
+        self.model = model
+        self.updatedAt = updatedAt
+        self.score = score
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        dayKey = try container.decode(String.self, forKey: .dayKey)
+        hour = try container.decode(Int.self, forKey: .hour)
+        text = try container.decode(String.self, forKey: .text)
+        model = try container.decode(String.self, forKey: .model)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+        score = try container.decodeIfPresent(Int.self, forKey: .score) ?? 0
+    }
 }
 
 struct DayRecap: Codable, Identifiable, Equatable, Sendable {
@@ -68,6 +131,13 @@ struct DayRecap: Codable, Identifiable, Equatable, Sendable {
     var updatedAt: Date
 
     var id: String { dayKey }
+}
+
+struct MemoryItem: Codable, Identifiable, Equatable, Sendable {
+    var id: UUID
+    var text: String
+    var createdAt: Date
+    var isActive: Bool
 }
 
 struct WatchManifest: Codable, Equatable, Sendable {
@@ -84,6 +154,40 @@ struct PhoneArchive: Codable, Equatable, Sendable {
     var transcripts: [TranscriptSegment]
     var hourSummaries: [HourSummary]
     var dayRecaps: [DayRecap]
+    var highlights: [HourHighlight]
+    var memories: [MemoryItem]
+
+    init(
+        sessions: [RecordingSession],
+        segments: [AudioSegment],
+        marks: [RecordingMark],
+        transcripts: [TranscriptSegment],
+        hourSummaries: [HourSummary],
+        dayRecaps: [DayRecap],
+        highlights: [HourHighlight] = [],
+        memories: [MemoryItem] = []
+    ) {
+        self.sessions = sessions
+        self.segments = segments
+        self.marks = marks
+        self.transcripts = transcripts
+        self.hourSummaries = hourSummaries
+        self.dayRecaps = dayRecaps
+        self.highlights = highlights
+        self.memories = memories
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        sessions = try container.decode([RecordingSession].self, forKey: .sessions)
+        segments = try container.decode([AudioSegment].self, forKey: .segments)
+        marks = try container.decode([RecordingMark].self, forKey: .marks)
+        transcripts = try container.decode([TranscriptSegment].self, forKey: .transcripts)
+        hourSummaries = try container.decode([HourSummary].self, forKey: .hourSummaries)
+        dayRecaps = try container.decode([DayRecap].self, forKey: .dayRecaps)
+        highlights = try container.decodeIfPresent([HourHighlight].self, forKey: .highlights) ?? []
+        memories = try container.decodeIfPresent([MemoryItem].self, forKey: .memories) ?? []
+    }
 }
 
 enum TransferMessage {
@@ -92,4 +196,37 @@ enum TransferMessage {
     static let sessionKind = "session"
     static let markKind = "mark"
     static let segmentKind = "segment"
+    static let silentKind = "silent"
+}
+
+enum AIProvider: String, CaseIterable, Identifiable {
+    case deepseek
+    case openai
+    case custom
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .deepseek: return "DeepSeek"
+        case .openai: return "OpenAI"
+        case .custom: return "自定义"
+        }
+    }
+
+    var defaultBaseURL: String {
+        switch self {
+        case .deepseek: return "https://api.deepseek.com/v1"
+        case .openai: return "https://api.openai.com/v1"
+        case .custom: return "https://api.openai.com/v1"
+        }
+    }
+
+    var defaultModel: String {
+        switch self {
+        case .deepseek: return "deepseek-chat"
+        case .openai: return "gpt-4.1-mini"
+        case .custom: return "gpt-4.1-mini"
+        }
+    }
 }

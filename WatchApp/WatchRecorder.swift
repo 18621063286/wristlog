@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 
 protocol WatchRecorderDelegate: AnyObject {
-    func recorderDidSeal(_ segment: AudioSegment, fileURL: URL)
+    func recorderDidSeal(_ segment: AudioSegment, fileURL: URL?)
     func recorderDidFail(_ message: String)
 }
 
@@ -20,10 +20,21 @@ final class WatchRecorder {
     private var nextIndex = 0
     private var segmentStartedAt = Date()
     private var framesInSegment: AVAudioFramePosition = 0
+    private var silentFrames: AVAudioFramePosition = 0
+    private var markNearby = false
+    private var lastMarkAt: Date?
     private var isRunning = false
+    var silenceThreshold = RecordingAudio.silenceRMS
 
     init(store: WatchStore) {
         self.store = store
+    }
+
+    func noteMark(at date: Date = Date()) {
+        writerQueue.async {
+            self.lastMarkAt = date
+            self.markNearby = true
+        }
     }
 
     func start(sessionID: UUID, startingIndex: Int) throws {
@@ -93,8 +104,20 @@ final class WatchRecorder {
             return
         }
         guard converted.frameLength > 0 else { return }
+
+        let samples = samples(from: converted)
+        let rms = SilenceGate.rms(samples: samples)
+        let nearby = markIsNearby()
+        if nearby { markNearby = true }
+        let keep = SilenceGate.shouldStore(rms: rms, threshold: silenceThreshold, markNearby: nearby)
+
         do {
-            try currentFile?.write(from: converted)
+            if keep {
+                try currentFile?.write(from: converted)
+            } else {
+                try writeSilence(frameCount: converted.frameLength)
+                silentFrames += AVAudioFramePosition(converted.frameLength)
+            }
             framesInSegment += AVAudioFramePosition(converted.frameLength)
             let duration = Double(framesInSegment) / RecordingAudio.sampleRate
             if duration >= RecordingAudio.segmentDuration {
@@ -104,6 +127,25 @@ final class WatchRecorder {
         } catch {
             delegate?.recorderDidFail(error.localizedDescription)
         }
+    }
+
+    private func markIsNearby() -> Bool {
+        guard let lastMarkAt else { return false }
+        return abs(Date().timeIntervalSince(lastMarkAt)) <= RecordingAudio.markKeepWindow
+    }
+
+    private func samples(from buffer: AVAudioPCMBuffer) -> [Float] {
+        guard let channel = buffer.floatChannelData?[0] else { return [] }
+        return Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
+    }
+
+    private func writeSilence(frameCount: AVAudioFrameCount) throws {
+        guard let outputFormat, let silent = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: frameCount) else { return }
+        silent.frameLength = frameCount
+        if let channel = silent.floatChannelData?[0] {
+            channel.update(repeating: 0, count: Int(frameCount))
+        }
+        try currentFile?.write(from: silent)
     }
 
     private func openSegment() throws {
@@ -124,14 +166,42 @@ final class WatchRecorder {
         currentURL = url
         segmentStartedAt = Date()
         framesInSegment = 0
+        silentFrames = 0
+        markNearby = markIsNearby()
     }
 
     private func sealCurrentSegment() {
         guard let sessionID, let url = currentURL else { return }
         currentFile = nil
         let duration = Double(framesInSegment) / RecordingAudio.sampleRate
-        guard duration > 0.2, FileManager.default.fileExists(atPath: url.path) else {
+        let silent = SilenceGate.segmentIsSilent(
+            silentFrames: Int(silentFrames),
+            totalFrames: Int(framesInSegment),
+            markNearby: markNearby
+        )
+        guard duration > 0.2 else {
             try? FileManager.default.removeItem(at: url)
+            currentURL = nil
+            return
+        }
+        if silent {
+            try? FileManager.default.removeItem(at: url)
+            let segment = AudioSegment(
+                sessionID: sessionID,
+                index: nextIndex,
+                startedAt: segmentStartedAt,
+                duration: duration,
+                sha256: "silent",
+                byteSize: 0,
+                fileName: "",
+                isSilent: true
+            )
+            nextIndex += 1
+            currentURL = nil
+            delegate?.recorderDidSeal(segment, fileURL: nil)
+            return
+        }
+        guard FileManager.default.fileExists(atPath: url.path) else {
             currentURL = nil
             return
         }
