@@ -81,13 +81,68 @@ private struct FacePage: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            VStack(spacing: 8) {
-                Text(context.date.formatted(date: .omitted, time: .shortened))
-                    .font(.system(size: 34, weight: .medium, design: .rounded))
-                Text(controller.isRecording ? "录音中 \(controller.elapsedText)" : "未在录音")
-                    .font(.caption2)
-                    .foregroundStyle(controller.isRecording ? .red : .secondary)
+            switch controller.watchFace {
+            case .wave:
+                WaveFace(date: context.date, recording: controller.isRecording, elapsed: controller.elapsedText)
+            case .duration:
+                DurationFace(recording: controller.isRecording, elapsed: controller.elapsedText)
+            case .clock:
+                ClockFace(date: context.date, recording: controller.isRecording)
             }
+        }
+    }
+}
+
+private struct WaveFace: View {
+    let date: Date
+    let recording: Bool
+    let elapsed: String
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Text(date.formatted(date: .omitted, time: .shortened))
+                .font(.system(size: 28, weight: .medium, design: .rounded))
+            HStack(alignment: .center, spacing: 3) {
+                ForEach(0..<9, id: \.self) { index in
+                    let height = recording ? CGFloat(8 + (index % 4) * 6) : 6
+                    Capsule()
+                        .fill(recording ? Color.red : Color.secondary)
+                        .frame(width: 4, height: height)
+                }
+            }
+            Text(recording ? elapsed : "未在录音")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct DurationFace: View {
+    let recording: Bool
+    let elapsed: String
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text(recording ? elapsed : "00:00:00")
+                .font(.system(size: 28, weight: .semibold, design: .monospaced))
+            Text(recording ? "录音时长" : "未在录音")
+                .font(.caption2)
+                .foregroundStyle(recording ? .red : .secondary)
+        }
+    }
+}
+
+private struct ClockFace: View {
+    let date: Date
+    let recording: Bool
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text(date.formatted(date: .omitted, time: .shortened))
+                .font(.system(size: 34, weight: .medium, design: .rounded))
+            Text(recording ? "录音中" : "未在录音")
+                .font(.caption2)
+                .foregroundStyle(recording ? .red : .secondary)
         }
     }
 }

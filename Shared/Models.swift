@@ -81,8 +81,36 @@ struct TranscriptSegment: Codable, Identifiable, Equatable, Sendable {
     var text: String
     var engine: String
     var updatedAt: Date
+    var speakerName: String
 
     var id: String { "\(sessionID.uuidString)-\(index)" }
+
+    init(sessionID: UUID, index: Int, text: String, engine: String, updatedAt: Date, speakerName: String = "") {
+        self.sessionID = sessionID
+        self.index = index
+        self.text = text
+        self.engine = engine
+        self.updatedAt = updatedAt
+        self.speakerName = speakerName
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        sessionID = try container.decode(UUID.self, forKey: .sessionID)
+        index = try container.decode(Int.self, forKey: .index)
+        text = try container.decode(String.self, forKey: .text)
+        engine = try container.decode(String.self, forKey: .engine)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+        speakerName = try container.decodeIfPresent(String.self, forKey: .speakerName) ?? ""
+    }
+}
+
+struct PlaceSample: Codable, Identifiable, Equatable, Sendable {
+    var id: UUID
+    var recordedAt: Date
+    var latitude: Double
+    var longitude: Double
+    var label: String
 }
 
 struct HourHighlight: Codable, Identifiable, Equatable, Sendable {
@@ -145,6 +173,30 @@ struct WatchManifest: Codable, Equatable, Sendable {
     var segments: [AudioSegment]
     var marks: [RecordingMark]
     var acknowledgedSegmentIDs: [String]
+    var acknowledgedAt: [String: Date]
+
+    init(
+        sessions: [RecordingSession],
+        segments: [AudioSegment],
+        marks: [RecordingMark],
+        acknowledgedSegmentIDs: [String],
+        acknowledgedAt: [String: Date] = [:]
+    ) {
+        self.sessions = sessions
+        self.segments = segments
+        self.marks = marks
+        self.acknowledgedSegmentIDs = acknowledgedSegmentIDs
+        self.acknowledgedAt = acknowledgedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        sessions = try container.decode([RecordingSession].self, forKey: .sessions)
+        segments = try container.decode([AudioSegment].self, forKey: .segments)
+        marks = try container.decode([RecordingMark].self, forKey: .marks)
+        acknowledgedSegmentIDs = try container.decode([String].self, forKey: .acknowledgedSegmentIDs)
+        acknowledgedAt = try container.decodeIfPresent([String: Date].self, forKey: .acknowledgedAt) ?? [:]
+    }
 }
 
 struct PhoneArchive: Codable, Equatable, Sendable {
@@ -156,6 +208,8 @@ struct PhoneArchive: Codable, Equatable, Sendable {
     var dayRecaps: [DayRecap]
     var highlights: [HourHighlight]
     var memories: [MemoryItem]
+    var voiceProfiles: [VoiceProfile]
+    var places: [PlaceSample]
 
     init(
         sessions: [RecordingSession],
@@ -165,7 +219,9 @@ struct PhoneArchive: Codable, Equatable, Sendable {
         hourSummaries: [HourSummary],
         dayRecaps: [DayRecap],
         highlights: [HourHighlight] = [],
-        memories: [MemoryItem] = []
+        memories: [MemoryItem] = [],
+        voiceProfiles: [VoiceProfile] = [],
+        places: [PlaceSample] = []
     ) {
         self.sessions = sessions
         self.segments = segments
@@ -175,6 +231,8 @@ struct PhoneArchive: Codable, Equatable, Sendable {
         self.dayRecaps = dayRecaps
         self.highlights = highlights
         self.memories = memories
+        self.voiceProfiles = voiceProfiles
+        self.places = places
     }
 
     init(from decoder: Decoder) throws {
@@ -187,6 +245,8 @@ struct PhoneArchive: Codable, Equatable, Sendable {
         dayRecaps = try container.decode([DayRecap].self, forKey: .dayRecaps)
         highlights = try container.decodeIfPresent([HourHighlight].self, forKey: .highlights) ?? []
         memories = try container.decodeIfPresent([MemoryItem].self, forKey: .memories) ?? []
+        voiceProfiles = try container.decodeIfPresent([VoiceProfile].self, forKey: .voiceProfiles) ?? []
+        places = try container.decodeIfPresent([PlaceSample].self, forKey: .places) ?? []
     }
 }
 
@@ -197,6 +257,9 @@ enum TransferMessage {
     static let markKind = "mark"
     static let segmentKind = "segment"
     static let silentKind = "silent"
+    static let commandKind = "command"
+    static let inventoryKind = "inventory"
+    static let retryKind = "retry"
 }
 
 enum AIProvider: String, CaseIterable, Identifiable {

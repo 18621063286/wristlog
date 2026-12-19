@@ -149,4 +149,67 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(markdown.contains("今天开了会"))
         XCTAssertTrue(markdown.contains("下午三点开会"))
     }
+
+    func testTodayDurationAndTranscriptionProgress() {
+        let session = UUID()
+        let start = ISO8601DateFormatter().date(from: "2026-12-19T01:00:00Z")!
+        let segments = [
+            AudioSegment(sessionID: session, index: 0, startedAt: start, duration: 40, sha256: "a", byteSize: 1, fileName: "00000.m4a"),
+            AudioSegment(sessionID: session, index: 1, startedAt: start.addingTimeInterval(40), duration: 20, sha256: "silent", byteSize: 0, fileName: "", isSilent: true),
+        ]
+        let zone = TimeZone(secondsFromGMT: 0)!
+        XCTAssertEqual(DayProgress.recordedSeconds(segments: segments, dayKey: "2026-12-19", timeZone: zone), 60)
+        let counts = DayProgress.transcriptionCounts(
+            segments: segments,
+            transcripts: [TranscriptSegment(sessionID: session, index: 0, text: "开会", engine: "test", updatedAt: Date())]
+        )
+        XCTAssertEqual(counts.done, 1)
+        XCTAssertEqual(counts.total, 1)
+    }
+
+    func testTransferGapCountsMissingSegments() {
+        let sessionID = UUID()
+        let session = RecordingSession(id: sessionID, startedAt: Date(), endedAt: nil, status: .stopped, timeZoneIdentifier: "UTC")
+        let segments = [
+            AudioSegment(sessionID: sessionID, index: 0, startedAt: Date(), duration: 10, sha256: "a", byteSize: 1, fileName: "00000.m4a"),
+            AudioSegment(sessionID: sessionID, index: 2, startedAt: Date(), duration: 10, sha256: "b", byteSize: 1, fileName: "00002.m4a"),
+        ]
+        let rows = TransferGap.rows(sessions: [session], segments: segments, watchDurations: [sessionID: 30])
+        XCTAssertEqual(rows.first?.watchSeconds, 30)
+        XCTAssertEqual(rows.first?.phoneSeconds, 20)
+        XCTAssertEqual(rows.first?.missingCount, 1)
+    }
+
+    func testWatchCleanupWaitsForDelay() {
+        let acknowledged = Date()
+        XCTAssertTrue(WatchCleanup.shouldDelete(acknowledgedAt: acknowledged, now: acknowledged, delayHours: 0))
+        XCTAssertFalse(WatchCleanup.shouldDelete(acknowledgedAt: acknowledged, now: acknowledged.addingTimeInterval(1800), delayHours: 1))
+        XCTAssertTrue(WatchCleanup.shouldDelete(acknowledgedAt: acknowledged, now: acknowledged.addingTimeInterval(3600), delayHours: 1))
+    }
+
+    func testVoiceMatchThresholdSeparatesSameAndDifferentVoices() {
+        let mine: [Float] = [1, 0, 0, 0, 0, 0, 0, 0]
+        let similar: [Float] = [0.92, 0.08, 0, 0, 0, 0, 0, 0]
+        let different: [Float] = [0, 0, 0, 0, 0, 0, 0, 1]
+        let profile = VoiceProfile(id: UUID(), name: "我", isSelf: true, embedding: mine, createdAt: Date())
+        XCTAssertGreaterThan(VoiceMatch.cosine(mine, similar), 0.55)
+        XCTAssertEqual(VoiceMatch.bestName(embedding: similar, profiles: [profile], threshold: 0.55), "我")
+        XCTAssertNil(VoiceMatch.bestName(embedding: different, profiles: [profile], threshold: 0.55))
+        XCTAssertEqual(VoiceMatch.embedding(from: Array(repeating: 0.2, count: 16)).count, 8)
+    }
+
+    func testChatContextOnlyAttachesWhenAskedAndEnabled() {
+        XCTAssertTrue(ChatContext.attachment(explicitAsk: false, usePlace: true, useCalendar: true, placeSummary: "咖啡馆", calendarSummary: "开会").isEmpty)
+        let attached = ChatContext.attachment(explicitAsk: true, usePlace: true, useCalendar: false, placeSummary: "咖啡馆", calendarSummary: "开会")
+        XCTAssertTrue(attached.contains("咖啡馆"))
+        XCTAssertFalse(attached.contains("开会"))
+        let prompt = SummaryPrompt.chat(question: "我在哪", records: "无", memories: [], context: attached)
+        XCTAssertTrue(prompt.contains("咖啡馆"))
+        let recap = SummaryPrompt.dayRecap(
+            dayKey: "2026-12-19",
+            hourSummaries: [HourSummary(dayKey: "2026-12-19", hour: 9, text: "开了会", model: "x", updatedAt: Date())],
+            customPrompt: ""
+        )
+        XCTAssertFalse(recap?.contains("咖啡馆") == true)
+    }
 }

@@ -3,12 +3,20 @@ import WatchConnectivity
 
 final class WatchSync: NSObject, WCSessionDelegate {
     var onAck: ((UUID, Int, String) -> Void)?
+    var onCommand: ((String) -> Void)?
+    var onSettings: ((WatchRemoteSettings) -> Void)?
+    var onRetry: ((UUID) -> Void)?
 
     func activate() {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
         session.delegate = self
         session.activate()
+        applyContext(session.receivedApplicationContext)
+    }
+
+    var isReachable: Bool {
+        WCSession.isSupported() && WCSession.default.isReachable
     }
 
     func sendSession(_ session: RecordingSession) {
@@ -28,6 +36,15 @@ final class WatchSync: NSObject, WCSessionDelegate {
             "id": mark.id.uuidString,
             "sessionID": mark.sessionID.uuidString,
             "createdAt": ISO8601DateFormatter().string(from: mark.createdAt),
+        ])
+    }
+
+    func sendInventory(sessionID: UUID, seconds: Int, segmentCount: Int) {
+        transfer([
+            TransferMessage.kindKey: TransferMessage.inventoryKind,
+            "sessionID": sessionID.uuidString,
+            "seconds": seconds,
+            "segmentCount": segmentCount,
         ])
     }
 
@@ -65,14 +82,43 @@ final class WatchSync: NSObject, WCSessionDelegate {
         WCSession.default.transferUserInfo(payload)
     }
 
-    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+    private func applyContext(_ context: [String: Any]) {
+        guard !context.isEmpty else { return }
+        onSettings?(WatchRemoteSettings.parse(context))
+    }
+
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        applyContext(session.receivedApplicationContext)
+    }
+
+    func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
+        applyContext(applicationContext)
+    }
+
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        handle(message)
+    }
 
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
-        guard userInfo[TransferMessage.kindKey] as? String == TransferMessage.ackKind,
-              let sessionID = (userInfo["sessionID"] as? String).flatMap(UUID.init(uuidString:)),
-              let index = userInfo["index"] as? Int,
-              let sha256 = userInfo["sha256"] as? String
-        else { return }
-        onAck?(sessionID, index, sha256)
+        handle(userInfo)
+    }
+
+    private func handle(_ payload: [String: Any]) {
+        let kind = payload[TransferMessage.kindKey] as? String
+        if kind == TransferMessage.ackKind,
+           let sessionID = (payload["sessionID"] as? String).flatMap(UUID.init(uuidString:)),
+           let index = payload["index"] as? Int,
+           let sha256 = payload["sha256"] as? String {
+            onAck?(sessionID, index, sha256)
+            return
+        }
+        if kind == TransferMessage.commandKind, let command = payload["command"] as? String {
+            onCommand?(command)
+            return
+        }
+        if kind == TransferMessage.retryKind,
+           let sessionID = (payload["sessionID"] as? String).flatMap(UUID.init(uuidString:)) {
+            onRetry?(sessionID)
+        }
     }
 }

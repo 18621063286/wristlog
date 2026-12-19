@@ -18,7 +18,7 @@ final class WatchStore {
 
     func load() -> WatchManifest {
         (try? JSONStore.load(WatchManifest.self, from: manifestURL))
-            ?? WatchManifest(sessions: [], segments: [], marks: [], acknowledgedSegmentIDs: [])
+            ?? WatchManifest(sessions: [], segments: [], marks: [], acknowledgedSegmentIDs: [], acknowledgedAt: [:])
     }
 
     func save(_ manifest: WatchManifest) throws {

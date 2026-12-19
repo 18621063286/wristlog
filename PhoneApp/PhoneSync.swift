@@ -6,6 +6,8 @@ final class PhoneSync: NSObject, WCSessionDelegate {
     var onMark: ((RecordingMark) -> Void)?
     var onSegment: ((AudioSegment, URL) -> Void)?
     var onSilent: ((AudioSegment) -> Void)?
+    var onInventory: ((UUID, Int, Int) -> Void)?
+    var onReachability: (() -> Void)?
 
     func activate() {
         guard WCSession.isSupported() else { return }
@@ -13,6 +15,10 @@ final class PhoneSync: NSObject, WCSessionDelegate {
         session.delegate = self
         session.activate()
     }
+
+    var isPaired: Bool { WCSession.isSupported() && WCSession.default.isPaired }
+    var isWatchAppInstalled: Bool { WCSession.isSupported() && WCSession.default.isWatchAppInstalled }
+    var isReachable: Bool { WCSession.isSupported() && WCSession.default.isReachable }
 
     func ack(sessionID: UUID, index: Int, sha256: String) {
         guard WCSession.default.activationState == .activated else { return }
@@ -24,7 +30,45 @@ final class PhoneSync: NSObject, WCSessionDelegate {
         ])
     }
 
-    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+    func pushSettings(_ settings: WatchRemoteSettings) {
+        guard WCSession.default.activationState == .activated else { return }
+        try? WCSession.default.updateApplicationContext(settings.dictionary)
+    }
+
+    func sendCommand(_ command: String) -> Bool {
+        guard WCSession.default.activationState == .activated else { return false }
+        let payload: [String: Any] = [
+            TransferMessage.kindKey: TransferMessage.commandKind,
+            "command": command,
+        ]
+        if WCSession.default.isReachable {
+            WCSession.default.sendMessage(payload, replyHandler: nil, errorHandler: nil)
+            return true
+        }
+        WCSession.default.transferUserInfo(payload)
+        return false
+    }
+
+    func retry(sessionID: UUID) {
+        guard WCSession.default.activationState == .activated else { return }
+        let payload: [String: Any] = [
+            TransferMessage.kindKey: TransferMessage.retryKind,
+            "sessionID": sessionID.uuidString,
+        ]
+        if WCSession.default.isReachable {
+            WCSession.default.sendMessage(payload, replyHandler: nil, errorHandler: nil)
+        } else {
+            WCSession.default.transferUserInfo(payload)
+        }
+    }
+
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        onReachability?()
+    }
+
+    func sessionReachabilityDidChange(_ session: WCSession) {
+        onReachability?()
+    }
 
     func sessionDidBecomeInactive(_ session: WCSession) {}
 
@@ -33,6 +77,10 @@ final class PhoneSync: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        handle(userInfo)
+    }
+
+    private func handle(_ userInfo: [String: Any]) {
         let kind = userInfo[TransferMessage.kindKey] as? String
         let formatter = ISO8601DateFormatter()
         switch kind {
@@ -73,6 +121,13 @@ final class PhoneSync: NSObject, WCSessionDelegate {
                     isSilent: true
                 )
             )
+        case TransferMessage.inventoryKind:
+            guard
+                let sessionID = (userInfo["sessionID"] as? String).flatMap(UUID.init(uuidString:)),
+                let seconds = userInfo["seconds"] as? Int
+            else { return }
+            let count = userInfo["segmentCount"] as? Int ?? 0
+            onInventory?(sessionID, seconds, count)
         default:
             break
         }

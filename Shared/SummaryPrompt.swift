@@ -48,8 +48,9 @@ enum SummaryPrompt {
         """
     }
 
-    static func chat(question: String, records: String, memories: [String]) -> String {
+    static func chat(question: String, records: String, memories: [String], context: String = "") -> String {
         let memoryText = memories.isEmpty ? "没有已保存的记忆。" : memories.map { "- \($0)" }.joined(separator: "\n")
+        let contextBlock = context.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : "\n\n补充上下文：\n\(context)"
         return """
         根据下面的记录回答问题。回答里引用原话时，标明日期和小时。记录里没有的内容不要编造。
 
@@ -57,7 +58,7 @@ enum SummaryPrompt {
         \(memoryText)
 
         记录：
-        \(records)
+        \(records)\(contextBlock)
 
         问题：
         \(question)

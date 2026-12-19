@@ -11,8 +11,9 @@ final class WatchController: ObservableObject {
     @Published var pendingText = "待同步 0 秒"
     @Published var todayText = "今天 0 秒"
     @Published var markFlash = false
+    @Published var watchFace: WatchFaceStyle = .duration
 
-    let versionText = "数据只留在本机。（版本 0.2.0）"
+    let versionText = "数据只留在本机。（版本 0.3.0）"
 
     private let store = WatchStore()
     private let recorder: WatchRecorder
@@ -21,8 +22,11 @@ final class WatchController: ObservableObject {
     private var currentSession: RecordingSession?
     private var startedAt: Date?
     private var timer: Timer?
+    private var cleanupTimer: Timer?
     private var interruptionStartedAt: Date?
     private var resumeAttempts = 0
+    private var settings = WatchRemoteSettings.default
+    private var lastHourSync = Calendar.current.component(.hour, from: Date())
 
     init() {
         recorder = WatchRecorder(store: store)
@@ -33,15 +37,42 @@ final class WatchController: ObservableObject {
                 self?.handleAck(sessionID: sessionID, index: index, sha256: sha256)
             }
         }
+        sync.onSettings = { [weak self] settings in
+            Task { @MainActor in
+                self?.apply(settings)
+            }
+        }
+        sync.onCommand = { [weak self] command in
+            Task { @MainActor in
+                await self?.handleCommand(command)
+            }
+        }
+        sync.onRetry = { [weak self] sessionID in
+            Task { @MainActor in
+                self?.retry(sessionID: sessionID)
+            }
+        }
         sync.activate()
         WKInterfaceDevice.current().isBatteryMonitoringEnabled = true
         observeInterruptions()
+        observeCharging()
         recoverInterruptedSession()
-        republishPending()
+        republishPending(force: true)
+        purgeExpiredWatchAudio()
         refreshSyncText()
+        cleanupTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.purgeExpiredWatchAudio()
+                self?.syncOnTheHourIfNeeded()
+            }
+        }
     }
 
     func start() async {
+        if settings.stopWhenCharging, isCharging() {
+            statusText = "正在充电，已按设置停止录音。"
+            return
+        }
         let granted = await AVAudioApplication.requestRecordPermission()
         guard granted else {
             statusText = "需要麦克风权限才能录音。"
@@ -61,6 +92,7 @@ final class WatchController: ObservableObject {
             try store.save(manifest)
             try recorder.start(sessionID: session.id, startingIndex: 0)
             sync.sendSession(session)
+            publishInventory(sessionID: session.id)
             isRecording = true
             interruptionStartedAt = nil
             resumeAttempts = 0
@@ -87,13 +119,47 @@ final class WatchController: ObservableObject {
     func stop() {
         recorder.stop()
         finishSession(status: .stopped)
-        syncNow()
+        if settings.transferImmediately {
+            syncNow()
+        } else {
+            statusText = "已停止。片段会在整点或手动同步时发出。"
+        }
     }
 
     func syncNow() {
-        republishPending()
+        republishPending(force: true)
         refreshSyncText()
         statusText = pendingSeconds() == 0 ? "没有待同步的录音。" : "正在把录音发到 iPhone。"
+    }
+
+    private func apply(_ settings: WatchRemoteSettings) {
+        self.settings = settings
+        watchFace = settings.watchFace
+        if settings.stopWhenCharging, isRecording, isCharging() {
+            stopForCharging()
+        }
+        purgeExpiredWatchAudio()
+    }
+
+    private func handleCommand(_ command: String) async {
+        switch command {
+        case "start":
+            if !isRecording { await start() }
+        case "stop":
+            if isRecording { stop() }
+        case "sync":
+            syncNow()
+        default:
+            break
+        }
+    }
+
+    private func retry(sessionID: UUID) {
+        let acked = Set(manifest.acknowledgedSegmentIDs)
+        for segment in manifest.segments where segment.sessionID == sessionID && !acked.contains(segment.id) {
+            send(segment)
+        }
+        publishInventory(sessionID: sessionID)
     }
 
     private func finishSession(status: SessionStatus) {
@@ -108,6 +174,7 @@ final class WatchController: ObservableObject {
             }
             try? store.save(manifest)
             sync.sendSession(session)
+            publishInventory(sessionID: session.id)
         }
         currentSession = nil
         startedAt = nil
@@ -126,6 +193,27 @@ final class WatchController: ObservableObject {
                 self?.handleInterruption(notification)
             }
         }
+    }
+
+    private func observeCharging() {
+        Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.settings.stopWhenCharging, self.isRecording, self.isCharging() else { return }
+                self.stopForCharging()
+            }
+        }
+    }
+
+    private func stopForCharging() {
+        recorder.stop()
+        finishSession(status: .stopped)
+        statusText = "正在充电，已停止录音。"
+        if settings.transferImmediately { syncNow() }
+    }
+
+    private func isCharging() -> Bool {
+        let state = WKInterfaceDevice.current().batteryState
+        return state == .charging || state == .full
     }
 
     private func handleInterruption(_ notification: Notification) {
@@ -190,23 +278,30 @@ final class WatchController: ObservableObject {
         statusText = "上次录音没有正常结束，已保存现有片段。"
     }
 
-    private func republishPending() {
+    private func republishPending(force: Bool) {
         let acked = Set(manifest.acknowledgedSegmentIDs)
         for segment in manifest.segments where !acked.contains(segment.id) {
-            if segment.isSilent {
-                sync.sendSegment(segment, fileURL: nil)
-                continue
-            }
-            let url = store.segmentURL(sessionID: segment.sessionID, index: segment.index)
-            if FileManager.default.fileExists(atPath: url.path) {
-                sync.sendSegment(segment, fileURL: url)
+            if force || settings.transferImmediately {
+                send(segment)
             }
         }
         for session in manifest.sessions {
             sync.sendSession(session)
+            publishInventory(sessionID: session.id)
         }
         for mark in manifest.marks {
             sync.sendMark(mark)
+        }
+    }
+
+    private func send(_ segment: AudioSegment) {
+        if segment.isSilent {
+            sync.sendSegment(segment, fileURL: nil)
+            return
+        }
+        let url = store.segmentURL(sessionID: segment.sessionID, index: segment.index)
+        if FileManager.default.fileExists(atPath: url.path) {
+            sync.sendSegment(segment, fileURL: url)
         }
     }
 
@@ -215,13 +310,37 @@ final class WatchController: ObservableObject {
         guard let segment = manifest.segments.first(where: { $0.id == id }), segment.sha256 == sha256 else { return }
         if !manifest.acknowledgedSegmentIDs.contains(id) {
             manifest.acknowledgedSegmentIDs.append(id)
-            try? store.save(manifest)
         }
-        if !segment.isSilent {
-            let url = store.segmentURL(sessionID: sessionID, index: index)
+        manifest.acknowledgedAt[id] = Date()
+        try? store.save(manifest)
+        purgeExpiredWatchAudio()
+        refreshSyncText()
+        _ = segment
+    }
+
+    private func purgeExpiredWatchAudio() {
+        let now = Date()
+        for (id, acknowledgedAt) in manifest.acknowledgedAt {
+            guard WatchCleanup.shouldDelete(acknowledgedAt: acknowledgedAt, now: now, delayHours: settings.cleanupHours) else { continue }
+            guard let segment = manifest.segments.first(where: { $0.id == id }), !segment.isSilent else { continue }
+            let url = store.segmentURL(sessionID: segment.sessionID, index: segment.index)
             try? FileManager.default.removeItem(at: url)
         }
-        refreshSyncText()
+    }
+
+    private func syncOnTheHourIfNeeded() {
+        let hour = Calendar.current.component(.hour, from: Date())
+        guard hour != lastHourSync else { return }
+        lastHourSync = hour
+        if !settings.transferImmediately {
+            republishPending(force: true)
+        }
+    }
+
+    private func publishInventory(sessionID: UUID) {
+        let mine = manifest.segments.filter { $0.sessionID == sessionID }
+        let seconds = Int(mine.reduce(0) { $0 + $1.duration })
+        sync.sendInventory(sessionID: sessionID, seconds: seconds, segmentCount: mine.count)
     }
 
     private func startTimer() {
@@ -235,6 +354,10 @@ final class WatchController: ObservableObject {
 
     private func tick() {
         guard let startedAt else { return }
+        if settings.stopWhenCharging, isCharging() {
+            stopForCharging()
+            return
+        }
         let elapsed = Int(Date().timeIntervalSince(startedAt))
         let hours = elapsed / 3600
         let minutes = (elapsed % 3600) / 60
@@ -255,8 +378,7 @@ final class WatchController: ObservableObject {
     }
 
     private func todaySeconds() -> Int {
-        let today = HourBucketing.dayKey(for: Date(), timeZone: .current)
-        return Int(manifest.segments.filter { HourBucketing.dayKey(for: $0.startedAt, timeZone: .current) == today }.reduce(0) { $0 + $1.duration })
+        DayProgress.recordedSeconds(segments: manifest.segments, dayKey: HourBucketing.dayKey(for: Date(), timeZone: .current), timeZone: .current)
     }
 
     private func formatDuration(_ seconds: Int) -> String {
@@ -276,7 +398,10 @@ extension WatchController: WatchRecorderDelegate {
         Task { @MainActor in
             manifest.segments.append(segment)
             try? store.save(manifest)
-            sync.sendSegment(segment, fileURL: fileURL)
+            if settings.transferImmediately {
+                send(segment)
+            }
+            publishInventory(sessionID: segment.sessionID)
             refreshSyncText()
             if isRecording {
                 statusText = segment.isSilent ? "安静片段已跳过存储，时间轴仍保留。" : "录音中。轻点标记，长按结束。"

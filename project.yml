@@ -8,7 +8,7 @@ options:
   developmentLanguage: zh-Hans
 settings:
   base:
-    MARKETING_VERSION: "0.2.0"
+    MARKETING_VERSION: "0.3.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     SWIFT_STRICT_CONCURRENCY: minimal
@@ -34,7 +34,10 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         NSSpeechRecognitionUsageDescription: 腕记在这台 iPhone 上把 Apple Watch 录下的声音转成文字，音频默认留在本机。
-        NSMicrophoneUsageDescription: 腕记用麦克风确认本机音频能力。日常录音在 Apple Watch 上完成。
+        NSMicrophoneUsageDescription: 腕记用 iPhone 麦克风录制声纹样本。日常录音在 Apple Watch 上完成。
+        NSLocationWhenInUseUsageDescription: 腕记在你打开位置后，于使用期间记下录音时段的大致地点，原始坐标只留在本机。
+        NSCalendarsUsageDescription: 腕记在你打开日历后读取当天日程，只在你明确提问时用于回答。
+        NSCalendarsFullAccessUsageDescription: 腕记在你打开日历后读取当天日程，只在你明确提问时用于回答。
         UIBackgroundModes:
           - audio
         ITSAppUsesNonExemptEncryption: false
