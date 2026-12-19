@@ -99,30 +99,19 @@ private struct PlainFace: View {
     let elapsed: String
 
     var body: some View {
-        VStack(spacing: 6) {
-            Text(Self.time.string(from: date))
-                .font(.system(size: 42, weight: .medium, design: .rounded))
-                .monospacedDigit()
-            Text(Self.day.string(from: date))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            FaceWhisper(recording: recording, elapsed: elapsed)
+        FaceCanvas(imageName: "face-plain") {
+            VStack(spacing: 4) {
+                Text(PlainFaceTime.string(from: date))
+                    .font(.system(size: 40, weight: .medium, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(Color(red: 0.96, green: 0.93, blue: 0.86))
+                Text(PlainFaceDay.string(from: date))
+                    .font(.caption2)
+                    .foregroundStyle(Color(red: 0.78, green: 0.70, blue: 0.55))
+                FaceWhisper(recording: recording, elapsed: elapsed)
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-
-    private static let time: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        return formatter
-    }()
-
-    private static let day: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
-        formatter.dateFormat = "M月d日 EEEE"
-        return formatter
-    }()
 }
 
 private struct DayFace: View {
@@ -136,24 +125,25 @@ private struct DayFace: View {
         let minute = calendar.component(.minute, from: date)
         let progress = (Double(hour) * 60 + Double(minute)) / (24 * 60)
 
-        ZStack {
-            Circle()
-                .stroke(Color.white.opacity(0.12), lineWidth: 6)
-            Circle()
-                .trim(from: 0, to: progress)
-                .stroke(Color.white.opacity(0.85), style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            VStack(spacing: 2) {
-                Text(PlainFaceTime.string(from: date))
-                    .font(.system(size: 28, weight: .medium, design: .rounded))
-                    .monospacedDigit()
-                Text(PlainFaceDay.string(from: date))
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                FaceWhisper(recording: recording, elapsed: elapsed)
+        FaceCanvas(imageName: "face-day") {
+            ZStack {
+                Circle()
+                    .trim(from: 0, to: progress)
+                    .stroke(Color(red: 0.86, green: 0.74, blue: 0.48), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .padding(16)
+                VStack(spacing: 3) {
+                    Text(PlainFaceTime.string(from: date))
+                        .font(.system(size: 30, weight: .medium, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(Color(red: 0.96, green: 0.93, blue: 0.86))
+                    Text(PlainFaceDay.string(from: date))
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color(red: 0.78, green: 0.70, blue: 0.55))
+                    FaceWhisper(recording: recording, elapsed: elapsed)
+                }
             }
         }
-        .padding(18)
     }
 }
 
@@ -163,20 +153,36 @@ private struct InkFace: View {
     let elapsed: String
 
     var body: some View {
-        let second = Calendar.current.component(.second, from: date)
-        VStack(spacing: 8) {
-            Text(PlainFaceTime.string(from: date))
-                .font(.system(size: 36, weight: .medium, design: .rounded))
-                .monospacedDigit()
-            InkStroke(progress: Double(second) / 60)
-                .frame(height: 24)
-                .padding(.horizontal, 18)
-            Text(PlainFaceDay.string(from: date))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            FaceWhisper(recording: recording, elapsed: elapsed)
+        FaceCanvas(imageName: "face-ink") {
+            VStack(spacing: 4) {
+                Text(PlainFaceTime.string(from: date))
+                    .font(.system(size: 36, weight: .medium, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(Color(red: 0.97, green: 0.94, blue: 0.88))
+                Text(PlainFaceDay.string(from: date))
+                    .font(.caption2)
+                    .foregroundStyle(Color(red: 0.82, green: 0.76, blue: 0.64))
+                FaceWhisper(recording: recording, elapsed: elapsed)
+                Spacer(minLength: 36)
+            }
+            .padding(.top, 28)
+        }
+    }
+}
+
+private struct FaceCanvas<Content: View>: View {
+    let imageName: String
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        ZStack {
+            FaceArt.image(imageName)
+                .resizable()
+                .scaledToFill()
+            content
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
     }
 }
 
@@ -187,16 +193,16 @@ private struct FaceWhisper: View {
     var body: some View {
         HStack(spacing: 5) {
             Circle()
-                .fill(recording ? Color.white.opacity(0.9) : Color.clear)
+                .fill(recording ? Color(red: 0.90, green: 0.78, blue: 0.52) : Color.clear)
                 .overlay {
-                    Circle().stroke(Color.white.opacity(recording ? 0.9 : 0.35), lineWidth: 1)
+                    Circle().stroke(Color(red: 0.90, green: 0.78, blue: 0.52).opacity(recording ? 0.95 : 0.45), lineWidth: 1)
                 }
                 .frame(width: 6, height: 6)
             if recording {
                 Text(FaceElapsed.compact(elapsed))
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color(red: 0.86, green: 0.78, blue: 0.62))
             }
         }
         .accessibilityLabel(recording ? "进行中 \(FaceElapsed.compact(elapsed))" : "未开始")
@@ -211,29 +217,6 @@ private enum FaceElapsed {
             return String(format: "%d:%02d", parts[0], parts[1])
         }
         return String(format: "%d:%02d", parts[1], parts[2])
-    }
-}
-
-private struct InkStroke: View {
-    let progress: Double
-
-    var body: some View {
-        GeometryReader { proxy in
-            let width = proxy.size.width
-            let stroke = Path { path in
-                path.move(to: CGPoint(x: 0, y: proxy.size.height * 0.62))
-                path.addCurve(
-                    to: CGPoint(x: width, y: proxy.size.height * 0.38),
-                    control1: CGPoint(x: width * 0.28, y: proxy.size.height * 0.08),
-                    control2: CGPoint(x: width * 0.72, y: proxy.size.height * 0.92)
-                )
-            }
-            stroke
-                .stroke(Color.white.opacity(0.18), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
-            stroke
-                .trim(from: 0, to: max(0.04, progress))
-                .stroke(Color.white.opacity(0.92), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
-        }
     }
 }
 

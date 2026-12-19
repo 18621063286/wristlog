@@ -113,20 +113,31 @@ struct FacePreview: View {
     let style: WatchFaceStyle
     let recordedText: String
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(style.title)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Text(Date().formatted(date: .omitted, time: .shortened))
-                .font(.title2.monospacedDigit())
-            Text(Date().formatted(.dateTime.month().day().weekday(.wide)))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+    private var previewImageName: String {
+        switch style {
+        case .wave: return "face-ink"
+        case .duration: return "face-day"
+        case .clock: return "face-plain"
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    var body: some View {
+        ZStack {
+            FaceArt.image(previewImageName)
+                .resizable()
+                .scaledToFill()
+            VStack(spacing: 4) {
+                Text(Date().formatted(date: .omitted, time: .shortened))
+                    .font(.title2.monospacedDigit())
+                    .foregroundStyle(Color(red: 0.96, green: 0.93, blue: 0.86))
+                Text(style.title)
+                    .font(.caption)
+                    .foregroundStyle(Color(red: 0.82, green: 0.74, blue: 0.58))
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 132)
+        .clipShape(RoundedRectangle(cornerRadius: 18))
         .accessibilityHint(recordedText)
     }
 }
