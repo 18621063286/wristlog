@@ -11,7 +11,7 @@ final class WatchController: ObservableObject {
     @Published var pendingText = "待同步 0 秒"
     @Published var todayText = "今天 0 秒"
     @Published var markFlash = false
-    @Published var watchFace: WatchFaceStyle = .duration
+    @Published var watchFace: WatchFaceStyle = .clock
 
     let versionText = "数据只留在本机。（版本 0.3.0）"
 

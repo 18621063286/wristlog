@@ -22,7 +22,7 @@ final class PhoneStore: ObservableObject {
     @Published var cleanupHours = UserDefaults.standard.object(forKey: "watch.cleanupHours") as? Int ?? 1
     @Published var stopWhenCharging = UserDefaults.standard.object(forKey: "watch.stopWhenCharging") as? Bool ?? false
     @Published var transferImmediately = UserDefaults.standard.object(forKey: "watch.transferImmediately") as? Bool ?? true
-    @Published var watchFaceRaw = UserDefaults.standard.string(forKey: "watch.face") ?? WatchFaceStyle.duration.rawValue
+    @Published var watchFaceRaw = UserDefaults.standard.string(forKey: "watch.face") ?? WatchFaceStyle.clock.rawValue
     @Published var followWatchFace = UserDefaults.standard.object(forKey: "watch.followFace") as? Bool ?? true
     @Published var locationEnabled = UserDefaults.standard.object(forKey: "context.location") as? Bool ?? false
     @Published var calendarEnabled = UserDefaults.standard.object(forKey: "context.calendar") as? Bool ?? false
@@ -92,7 +92,7 @@ final class PhoneStore: ObservableObject {
     }
 
     var watchFace: WatchFaceStyle {
-        get { WatchFaceStyle(rawValue: watchFaceRaw) ?? .duration }
+        get { WatchFaceStyle(rawValue: watchFaceRaw) ?? .clock }
         set { watchFaceRaw = newValue.rawValue }
     }
 

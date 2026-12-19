@@ -118,22 +118,16 @@ struct FacePreview: View {
             Text(style.title)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            switch style {
-            case .wave:
-                HStack(spacing: 3) {
-                    ForEach(0..<9, id: \.self) { index in
-                        Capsule().fill(Color.accentColor).frame(width: 4, height: CGFloat(8 + (index % 4) * 5))
-                    }
-                }
-            case .duration:
-                Text(recordedText).font(.title3.monospaced())
-            case .clock:
-                Text(Date().formatted(date: .omitted, time: .shortened)).font(.title2)
-            }
+            Text(Date().formatted(date: .omitted, time: .shortened))
+                .font(.title2.monospacedDigit())
+            Text(Date().formatted(.dateTime.month().day().weekday(.wide)))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+        .accessibilityHint(recordedText)
     }
 }
 

@@ -9,9 +9,9 @@ enum WatchFaceStyle: String, CaseIterable, Identifiable, Codable, Sendable {
 
     var title: String {
         switch self {
-        case .wave: return "声波"
-        case .duration: return "录音时长"
-        case .clock: return "简洁时钟"
+        case .wave: return "墨线"
+        case .duration: return "日序"
+        case .clock: return "素时"
         }
     }
 }
@@ -26,7 +26,7 @@ struct WatchRemoteSettings: Equatable, Sendable {
         cleanupHours: 1,
         stopWhenCharging: false,
         transferImmediately: true,
-        watchFace: .duration
+        watchFace: .clock
     )
 
     var dictionary: [String: Any] {
@@ -43,7 +43,7 @@ struct WatchRemoteSettings: Equatable, Sendable {
             cleanupHours: raw["cleanupHours"] as? Int ?? 1,
             stopWhenCharging: raw["stopWhenCharging"] as? Bool ?? false,
             transferImmediately: raw["transferImmediately"] as? Bool ?? true,
-            watchFace: WatchFaceStyle(rawValue: raw["watchFace"] as? String ?? "") ?? .duration
+            watchFace: WatchFaceStyle(rawValue: raw["watchFace"] as? String ?? "") ?? .clock
         )
     }
 }

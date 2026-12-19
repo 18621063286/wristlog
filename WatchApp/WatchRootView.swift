@@ -83,66 +83,130 @@ private struct FacePage: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             switch controller.watchFace {
             case .wave:
-                WaveFace(date: context.date, recording: controller.isRecording, elapsed: controller.elapsedText)
+                InkFace(date: context.date)
             case .duration:
-                DurationFace(recording: controller.isRecording, elapsed: controller.elapsedText)
+                DayFace(date: context.date)
             case .clock:
-                ClockFace(date: context.date, recording: controller.isRecording)
+                PlainFace(date: context.date)
             }
         }
     }
 }
 
-private struct WaveFace: View {
+private struct PlainFace: View {
     let date: Date
-    let recording: Bool
-    let elapsed: String
 
     var body: some View {
-        VStack(spacing: 10) {
-            Text(date.formatted(date: .omitted, time: .shortened))
-                .font(.system(size: 28, weight: .medium, design: .rounded))
-            HStack(alignment: .center, spacing: 3) {
-                ForEach(0..<9, id: \.self) { index in
-                    let height = recording ? CGFloat(8 + (index % 4) * 6) : 6
-                    Capsule()
-                        .fill(recording ? Color.red : Color.secondary)
-                        .frame(width: 4, height: height)
-                }
+        VStack(spacing: 6) {
+            Text(Self.time.string(from: date))
+                .font(.system(size: 42, weight: .medium, design: .rounded))
+                .monospacedDigit()
+            Text(Self.day.string(from: date))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private static let time: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        return formatter
+    }()
+
+    private static let day: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.dateFormat = "M月d日 EEEE"
+        return formatter
+    }()
+}
+
+private struct DayFace: View {
+    let date: Date
+
+    var body: some View {
+        let calendar = Calendar.current
+        let hour = calendar.component(.hour, from: date)
+        let minute = calendar.component(.minute, from: date)
+        let progress = (Double(hour) * 60 + Double(minute)) / (24 * 60)
+
+        ZStack {
+            Circle()
+                .stroke(Color.white.opacity(0.12), lineWidth: 6)
+            Circle()
+                .trim(from: 0, to: progress)
+                .stroke(Color.white.opacity(0.85), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            VStack(spacing: 2) {
+                Text(PlainFaceTime.string(from: date))
+                    .font(.system(size: 28, weight: .medium, design: .rounded))
+                    .monospacedDigit()
+                Text(PlainFaceDay.string(from: date))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
             }
-            Text(recording ? elapsed : "未在录音")
+        }
+        .padding(18)
+    }
+}
+
+private struct InkFace: View {
+    let date: Date
+
+    var body: some View {
+        let second = Calendar.current.component(.second, from: date)
+        VStack(spacing: 10) {
+            Text(PlainFaceTime.string(from: date))
+                .font(.system(size: 36, weight: .medium, design: .rounded))
+                .monospacedDigit()
+            InkStroke(progress: Double(second) / 60)
+                .frame(height: 28)
+                .padding(.horizontal, 18)
+            Text(PlainFaceDay.string(from: date))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
-private struct DurationFace: View {
-    let recording: Bool
-    let elapsed: String
+private struct InkStroke: View {
+    let progress: Double
 
     var body: some View {
-        VStack(spacing: 8) {
-            Text(recording ? elapsed : "00:00:00")
-                .font(.system(size: 28, weight: .semibold, design: .monospaced))
-            Text(recording ? "录音时长" : "未在录音")
-                .font(.caption2)
-                .foregroundStyle(recording ? .red : .secondary)
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            let stroke = Path { path in
+                path.move(to: CGPoint(x: 0, y: proxy.size.height * 0.62))
+                path.addCurve(
+                    to: CGPoint(x: width, y: proxy.size.height * 0.38),
+                    control1: CGPoint(x: width * 0.28, y: proxy.size.height * 0.08),
+                    control2: CGPoint(x: width * 0.72, y: proxy.size.height * 0.92)
+                )
+            }
+            stroke
+                .stroke(Color.white.opacity(0.18), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+            stroke
+                .trim(from: 0, to: max(0.04, progress))
+                .stroke(Color.white.opacity(0.92), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
         }
     }
 }
 
-private struct ClockFace: View {
-    let date: Date
-    let recording: Bool
+private enum PlainFaceTime {
+    static func string(from date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        return formatter.string(from: date)
+    }
+}
 
-    var body: some View {
-        VStack(spacing: 8) {
-            Text(date.formatted(date: .omitted, time: .shortened))
-                .font(.system(size: 34, weight: .medium, design: .rounded))
-            Text(recording ? "录音中" : "未在录音")
-                .font(.caption2)
-                .foregroundStyle(recording ? .red : .secondary)
-        }
+private enum PlainFaceDay {
+    static func string(from date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.dateFormat = "M月d日 EEE"
+        return formatter.string(from: date)
     }
 }
